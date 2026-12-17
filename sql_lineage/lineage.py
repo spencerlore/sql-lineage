@@ -34,6 +34,8 @@ class Doubt:
     could_be: tuple = ()
 
     def __str__(self):
+        if len(self.could_be) > 1 and len(set(self.could_be)) == 1:
+            return f"{self.column} could be any of {len(self.could_be)} columns called {self.could_be[0]}"
         if self.reason == "ambiguous":
             return f"{self.column} could be {' or '.join(self.could_be)}"
         if self.could_be:
@@ -57,7 +59,7 @@ def written(node, name):
 
 
 def behind_stars(node):
-    return [e for c in node.columns if c.star for e in c.star]
+    return list(dict.fromkeys(e for c in node.columns if c.star for e in c.star))
 
 
 def has(node, name):

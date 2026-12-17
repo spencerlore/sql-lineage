@@ -147,6 +147,10 @@ class StarTests(unittest.TestCase):
         sql = "with a as (select * from orders o, customers c) select amount from a"
         self.assertEqual((one(sql, None), doubts(sql)), ({}, ["amount could be o.amount or c.amount"]))
 
+    def test_two_stars_in_one_cte_are_still_one_cte(self):
+        sql = "with a as (select * from x join y using (k)), b as (select * from a) select z from b"
+        self.assertEqual(doubts(sql), ["z could be x.z or y.z"])
+
 
 class AmbiguityTests(unittest.TestCase):
     sql = "select name from orders o join customers c on c.id = o.customer_id"
@@ -167,6 +171,8 @@ class AmbiguityTests(unittest.TestCase):
     def test_two_output_columns_with_one_name(self):
         self.assertEqual(doubts("select id from (select o.id, c.id from orders o, customers c) q", SCHEMA),
                          ["id could be orders.id or customers.id"])
+        self.assertEqual(doubts("with a as (select p.id, q.id from orders p, orders q), b as (select * from a) select id from b", SCHEMA),
+                         ["id could be any of 2 columns called a.id"])
 
     def test_doubts_travel_outward_and_into_filters(self):
         sql = "with a as (select name as n from orders o, customers c) select upper(n) from a where n <> ''"
