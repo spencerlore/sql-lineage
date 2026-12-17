@@ -1,0 +1,5 @@
+{
+  "customers": ["id", "name", "country", "signed_up_on"],
+  "orders": ["id", "customer_id", "ordered_on", "status"],
+  "order_lines": ["order_id", "product_id", "quantity", "price"]
+}
